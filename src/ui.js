@@ -261,6 +261,7 @@
     ]);
     det.appendChild(pp);
     rail.appendChild(det);
+    rail.appendChild(roundEditor());
 
     rail.appendChild(el('div', { class: 'footer', style: 'margin-top:24px' }, [
       el('p', { class: 'tiny', html: 'Directional model for teaching, not a substitute for your cap table or for counsel. Nothing here leaves your browser.' }),
@@ -275,6 +276,119 @@
         }
       })
     ]));
+  }
+
+  /* -------------------------------------------------------------------------
+     ROUND EDITOR
+     Every scenario is a starting point, not a fixed exhibit. This edits the
+     currently-selected path in place; the edit is remembered per path so you can
+     flip between A and B without losing it. "Reset" restores the shipped numbers.
+  ------------------------------------------------------------------------- */
+  function roundEditor() {
+    const key = variantKey(ST.variantA);
+    const scn = ST.edits[key] ? ST.edits[key] : JSON.parse(JSON.stringify(scenario().variants[ST.variantA].scn));
+    const det = el('details', { class: 'disc' }, [
+      el('summary', { html: 'Edit this path&rsquo;s numbers' + (ST.edits[key] ? ' <span class="pill" style="border-color:var(--blue);color:var(--blue)">edited</span>' : '') })
+    ]);
+    det.appendChild(el('p', { class: 'tiny muted', text: 'Change anything. The whole tool recomputes, including the ledger, the waterfall and the attrition model.' }));
+
+    const commit = () => {
+      ST.edits[key] = scn;
+      render();
+      const d = $('#rail details.disc:last-of-type');
+      if (d) d.open = true;
+    };
+    const numField = (label, get, set, step, help) => el('label', { class: 'fld', style: 'margin-bottom:8px' }, [
+      el('span', { class: 'lab', style: 'text-transform:none;letter-spacing:0', text: label }),
+      el('input', {
+        type: 'number', value: get(), step: step || 1,
+        onchange: (e) => { set(parseFloat(e.target.value)); commit(); }
+      }),
+      help ? el('span', { class: 'tiny muted', text: help }) : null
+    ]);
+
+    // founders + initial pool
+    det.appendChild(el('h4', { style: 'margin:10px 0 4px;font-size:.8rem', text: 'Starting point' }));
+    (scn.founders || []).forEach((f, i) => det.appendChild(
+      numField(f.name + ' shares', () => f.shares, (v) => (scn.founders[i].shares = v), 100000)
+    ));
+    if (scn.initialPool != null) det.appendChild(
+      numField('Initial unissued pool (shares)', () => scn.initialPool, (v) => (scn.initialPool = v), 100000)
+    );
+
+    (scn.events || []).forEach((ev, i) => {
+      if (ev.type === 'priced' || ev.type === 'recap') {
+        det.appendChild(el('h4', { style: 'margin:14px 0 4px;font-size:.8rem', text: ev.name }));
+        det.appendChild(numField('Amount raised ($)', () => ev.amount, (v) => (ev.amount = v), 250000));
+        if (ev.preMoney != null) {
+          det.appendChild(numField('Pre-money valuation ($)', () => ev.preMoney, (v) => (ev.preMoney = v), 1000000,
+            'Post-money will be ' + F.money((ev.preMoney || 0) + (ev.amount || 0))));
+        } else {
+          det.appendChild(numField('Post-money valuation ($)', () => ev.postMoney, (v) => (ev.postMoney = v), 1000000,
+            'Pre-money will be ' + F.money((ev.postMoney || 0) - (ev.amount || 0))));
+        }
+        det.appendChild(numField('Option pool target (% of post)', () => (ev.poolTargetPct || 0) * 100,
+          (v) => (ev.poolTargetPct = v / 100), 1, '0 = no top-up'));
+        det.appendChild(el('label', { class: 'fld', style: 'margin-bottom:8px' }, [
+          el('span', { class: 'lab', style: 'text-transform:none;letter-spacing:0', text: 'Pool taken' }),
+          el('div', { class: 'seg' }, [
+            el('button', { 'aria-pressed': (ev.poolTiming || 'pre') === 'pre' ? 'true' : 'false', text: 'Pre-money', onclick: () => { ev.poolTiming = 'pre'; commit(); } }),
+            el('button', { 'aria-pressed': ev.poolTiming === 'post' ? 'true' : 'false', text: 'Post-money', onclick: () => { ev.poolTiming = 'post'; commit(); } })
+          ])
+        ]));
+        det.appendChild(numField('Liquidation preference multiple', () => ev.prefMultiple != null ? ev.prefMultiple : 1,
+          (v) => (ev.prefMultiple = v), 0.5, '1 = 1x, the market standard'));
+        det.appendChild(el('label', { class: 'fld', style: 'margin-bottom:8px' }, [
+          el('span', { class: 'lab', style: 'text-transform:none;letter-spacing:0', text: 'Participation' }),
+          el('div', { class: 'seg' }, [
+            el('button', { 'aria-pressed': !ev.participating ? 'true' : 'false', text: 'Non-participating', onclick: () => { ev.participating = false; commit(); } }),
+            el('button', { 'aria-pressed': ev.participating ? 'true' : 'false', text: 'Participating', onclick: () => { ev.participating = true; commit(); } })
+          ])
+        ]));
+        const adSel = el('select', { onchange: (e) => { ev.antiDilution = e.target.value; commit(); } });
+        [['none', 'No anti-dilution'], ['bbwa', 'Broad-based weighted average'],
+          ['nbwa', 'Narrow-based weighted average'], ['ratchet', 'Full ratchet']]
+          .forEach(([v, l]) => adSel.appendChild(el('option', { value: v, selected: (ev.antiDilution || 'none') === v ? 'selected' : null, text: l })));
+        det.appendChild(el('label', { class: 'fld', style: 'margin-bottom:8px' }, [
+          el('span', { class: 'lab', style: 'text-transform:none;letter-spacing:0', text: 'Anti-dilution held by this round' }), adSel
+        ]));
+        det.appendChild(el('label', { class: 'fld', style: 'margin-bottom:8px' }, [
+          el('span', { class: 'lab', style: 'text-transform:none;letter-spacing:0', text: 'Pay-to-play' }),
+          el('div', { class: 'seg' }, [
+            el('button', { 'aria-pressed': !ev.payToPlay ? 'true' : 'false', text: 'Off', onclick: () => { ev.payToPlay = false; commit(); } }),
+            el('button', { 'aria-pressed': ev.payToPlay ? 'true' : 'false', text: 'On', onclick: () => { ev.payToPlay = true; commit(); } })
+          ])
+        ]));
+      } else if (ev.type === 'safe') {
+        det.appendChild(el('h4', { style: 'margin:14px 0 4px;font-size:.8rem', text: ev.name + ' (convertible)' }));
+        det.appendChild(numField('Amount ($)', () => ev.amount, (v) => (ev.amount = v), 100000));
+        if (ev.capType !== 'uncapped') det.appendChild(numField('Valuation cap ($)', () => ev.cap, (v) => (ev.cap = v), 1000000));
+        const cs = el('select', { onchange: (e) => { ev.capType = e.target.value; commit(); } });
+        [['post', 'Post-money cap (today’s standard)'], ['pre', 'Pre-money cap'], ['uncapped', 'Uncapped']]
+          .forEach(([v, l]) => cs.appendChild(el('option', { value: v, selected: ev.capType === v ? 'selected' : null, text: l })));
+        det.appendChild(el('label', { class: 'fld', style: 'margin-bottom:8px' }, [
+          el('span', { class: 'lab', style: 'text-transform:none;letter-spacing:0', text: 'Cap type' }), cs
+        ]));
+        det.appendChild(numField('Discount to the round price (%)', () => (ev.discount || 0) * 100,
+          (v) => (ev.discount = v / 100), 5, '0 = no discount'));
+      } else if (ev.type === 'grant') {
+        det.appendChild(el('h4', { style: 'margin:14px 0 4px;font-size:.8rem', text: ev.name + ' (option grant)' }));
+        if (ev.pctOfFd != null) det.appendChild(numField('Size (% of fully diluted)', () => ev.pctOfFd * 100, (v) => (ev.pctOfFd = v / 100), 0.5));
+        det.appendChild(numField('People in this tranche', () => ev.headcount || 0, (v) => (ev.headcount = v), 1,
+          'Drives the attrition model'));
+      } else if (ev.type === 'nonDilutive') {
+        det.appendChild(el('h4', { style: 'margin:14px 0 4px;font-size:.8rem', text: ev.name + ' (non-dilutive)' }));
+        det.appendChild(numField('Amount ($)', () => ev.amount, (v) => (ev.amount = v), 1000000));
+        if (ev.kind === 'revolver') det.appendChild(numField('Times recycled', () => ev.recycleTimes || 1, (v) => (ev.recycleTimes = v), 1,
+          'Draw, prove the asset, repay from construction financing, redeploy'));
+      }
+    });
+
+    det.appendChild(el('button', {
+      style: 'margin-top:12px', text: 'Reset this path to the shipped numbers',
+      onclick: () => { delete ST.edits[key]; render(); }
+    }));
+    return det;
   }
 
   /* =========================================================================
