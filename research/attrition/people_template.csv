@@ -1,0 +1,2 @@
+company,cohort,person_id,title_at_t0,function,tier,in_seat_at_t0,left_by_t6,left_by_t12,departure_month,evidence_url,notes
+ExampleCo,treatment,1,VP Engineering,engineering,vp_plus,yes,no,yes,2023-04,https://linkedin.com/in/...,left for competitor per profile

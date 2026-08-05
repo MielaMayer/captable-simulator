@@ -236,3 +236,10 @@ hr.rule { border: 0; border-top: 1px solid var(--line); margin: 26px 0; }
 }
 .pill.pub { border-color: var(--green); color: var(--green); }
 .theme-toggle { position: absolute; top: 16px; right: 20px; }
+
+/* -------------------------------------------------------- one-page view */
+.view-toggle { display: flex; gap: 0; margin-right: 10px; border: 1px solid var(--line-strong); border-radius: var(--radius); overflow: hidden; align-self: center; }
+.view-toggle button { border: 0; background: none; padding: 5px 10px; font-size: .78rem; color: var(--fg-2); border-radius: 0; }
+.view-toggle button[aria-selected="true"] { background: var(--surface); color: var(--fg); font-weight: 600; }
+.page-section { margin-bottom: 44px; scroll-margin-top: 56px; }
+.section-title { font-size: 1.05rem; text-transform: uppercase; letter-spacing: .08em; color: var(--fg-2); border-bottom: 1px solid var(--line-strong); padding-bottom: 6px; margin-bottom: 16px; }
