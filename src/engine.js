@@ -1147,7 +1147,7 @@
           note = 'Took the ' + h.prefMultiple + 'x preference — more than converting';
         }
       } else if (h.cls === 'employee') {
-        const inMoney = commonPps > (h.strike || 0);
+        const inMoney = commonPps > (h.strike || 0) + 1e-12; // same threshold as the solver loop
         resid = inMoney ? (commonPps - h.strike) * h.shares : 0;
         note = inMoney
           ? 'In the money: ' + fmtPps(commonPps) + ' − ' + fmtPps(h.strike) + ' spread'

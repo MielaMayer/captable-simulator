@@ -67,10 +67,14 @@
   function runVariant(i) {
     let scn = baseScn(i);
     if (ST.regime !== 'asWritten') scn = CT.applyRegime(scn, ST.regime, 1);
-    return CT.run(scn);
+    const st = CT.run(scn);
+    const v = scenario().variants[Math.min(i, scenario().variants.length - 1)];
+    if (v.exitDefault != null) st.variantExit = v.exitDefault;
+    return st;
   }
   function exitValueFor(st) {
     if (ST.exitValue != null) return ST.exitValue;
+    if (st.variantExit != null) return st.variantExit;
     const s = scenario();
     if (s.exitDefault) return s.exitDefault;
     const last = st.rounds[st.rounds.length - 1];
@@ -1311,7 +1315,7 @@ model's predictions, and should be labelled as such anywhere they are quoted.</p
       const inv = you.reduce((a, b) => a + b.invested, 0);
       const out = you.reduce((a, b) => a + b.proceeds, 0);
       m.appendChild(el('div', { class: 'card' }, [
-        el('h2', { text: 'Our position' }),
+        el('h2', { text: 'Early investor position' }),
         statBlock([
           ['Invested', F.money(inv), 'across every round we joined', ''],
           ['Proceeds at ' + F.money(E), F.money(out), '', ''],
@@ -1381,15 +1385,15 @@ model's predictions, and should be labelled as such anywhere they are quoted.</p
       ['Equity intensity of funding', cA.equityIntensity, cB.equityIntensity, (v) => F.pct(v, 0), false],
       ['Founder ownership at the end', CT.founderPct(A), CT.founderPct(Bv), (v) => F.pct(v, 1), true],
       ['Employee + pool at the end', CT.employeePct(A), CT.employeePct(Bv), (v) => F.pct(v, 1), true],
-      ['Our stake at the end', CT.youPct(A), CT.youPct(Bv), (v) => F.pct(v, 2), true],
+      ['Early investor stake at the end', CT.youPct(A), CT.youPct(Bv), (v) => F.pct(v, 2), true],
       ['Worst % of options underwater', oA.worst ? oA.worst.pctUnderwater : 0, oB.worst ? oB.worst.pctUnderwater : 0, (v) => F.pct(v, 0), false],
       ['Modelled senior departure rate', aA.seniorRate, aB.seniorRate, (v) => F.pct(v, 0), false],
       ['Total preference ahead of common', CT.totalPreference(A), CT.totalPreference(Bv), F.money, false],
       ['Exit value used', EA, EB, F.money, null],
       ['Founders receive at exit', fnd(wA), fnd(wB), F.money, true],
       ['Employees receive at exit', empv(wA), empv(wB), F.money, true],
-      ['We receive at exit', yv(wA), yv(wB), F.money, true],
-      ['Our multiple', yi(A) ? yv(wA) / yi(A) : null, yi(Bv) ? yv(wB) / yi(Bv) : null, (v) => v == null ? '—' : v.toFixed(1) + '×', true]
+      ['Early investor receives at exit', yv(wA), yv(wB), F.money, true],
+      ['Early investor multiple', yi(A) ? yv(wA) / yi(A) : null, yi(Bv) ? yv(wB) / yi(Bv) : null, (v) => v == null ? '—' : v.toFixed(1) + '×', true]
     ];
     const t = el('table');
     t.appendChild(el('thead', {}, [el('tr', {}, [
@@ -1421,7 +1425,8 @@ model's predictions, and should be labelled as such anywhere they are quoted.</p
         el('div', {}, [el('h4', { html: '<span class="cmp-badge cmp-a">A</span> ' + esc(s.variants[ST.variantA].name) }), riverMini(A)]),
         el('div', {}, [el('h4', { html: '<span class="cmp-badge cmp-b">B</span> ' + esc(s.variants[ST.variantB].name) }), riverMini(Bv)])
       ]),
-      el('p', { class: 'tiny muted', text: 'Small multiples rather than one combined chart, so the shapes are comparable without decoding a shared legend.' })
+      riverLegend(),
+      el('p', { class: 'tiny muted', text: 'Small multiples rather than one combined chart, so the shapes are directly comparable.' })
     ]));
   }
 
@@ -1462,11 +1467,25 @@ model's predictions, and should be labelled as such anywhere they are quoted.</p
       if (!(t.meta && t.meta.isDown)) return;
       g.appendChild(svg('line', { x1: x(i), x2: x(i), y1: T, y2: T + ih, stroke: CSSV('--red'), 'stroke-width': 1 }));
     });
-    g.appendChild(svg('text', {
-      x: L, y: H - 4, 'font-size': 9, fill: CSSV('--fg-3'),
-      text: 'founders · employees · pool · investors    (red line = down round)'
-    }));
     return g;
+  }
+
+  function riverLegend() {
+    const P = PALETTE();
+    const item = (color, label) => el('span', { class: 'li' }, [
+      el('span', { class: 'swatch', style: 'background:' + color }),
+      el('span', { text: label })
+    ]);
+    return el('div', { class: 'legend' }, [
+      item(P.founder, 'Founders'),
+      item(P.employee, 'Employees'),
+      item(P.pool, 'Unissued pool'),
+      item(P.series[0], 'Investors'),
+      el('span', { class: 'li' }, [
+        el('span', { class: 'swatch', style: 'background:' + CSSV('--red') }),
+        el('span', { text: 'down round' })
+      ])
+    ]);
   }
 
   /* =========================================================================

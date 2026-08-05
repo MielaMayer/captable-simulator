@@ -55,7 +55,7 @@
             { type: 'safe', name: 'Angel SAFE', amount: 1.5 * M, cap: 12 * M, capType: 'post', months: 0 },
             {
               type: 'priced', name: 'Seed', amount: 3 * M, postMoney: 20 * M, months: 6,
-              investors: [{ name: 'Us', amount: 1 * M, isYou: true }, { name: 'Seed lead', amount: 2 * M }]
+              investors: [{ name: 'Early investor', amount: 1 * M, isYou: true }, { name: 'Seed lead', amount: 2 * M }]
             },
             { type: 'nonDilutive', name: 'Strategic warrants earned', kind: 'inKind', amount: 0, months: 8,
               note: 'Warrants for ~4% of the company, earned on delivery milestones. Dilution arrives at the A.' },
@@ -74,7 +74,7 @@
             { type: 'safe', name: 'Angel SAFE', amount: 1.5 * M, cap: 12 * M, capType: 'post', months: 0 },
             {
               type: 'priced', name: 'Seed', amount: 3 * M, postMoney: 30 * M, months: 6,
-              investors: [{ name: 'Us', amount: 1 * M, isYou: true }, { name: 'Seed lead', amount: 2 * M }]
+              investors: [{ name: 'Early investor', amount: 1 * M, isYou: true }, { name: 'Seed lead', amount: 2 * M }]
             },
             grant('First 10 hires', 0.05, 10, 'senior'),
             { type: 'priced', name: 'Series A', amount: 8 * M, preMoney: 34 * M, months: 24, poolTargetPct: 0.14, poolTiming: 'pre' }
@@ -91,7 +91,7 @@
             { type: 'safe', name: 'Angel SAFE', amount: 1.5 * M, cap: 12 * M, capType: 'post', months: 0 },
             {
               type: 'priced', name: 'Seed', amount: 3 * M, postMoney: 50 * M, months: 6,
-              investors: [{ name: 'Us', amount: 1 * M, isYou: true }, { name: 'Seed lead', amount: 2 * M }],
+              investors: [{ name: 'Early investor', amount: 1 * M, isYou: true }, { name: 'Seed lead', amount: 2 * M }],
               antiDilution: 'bbwa'
             },
             grant('First 10 hires', 0.05, 10, 'senior'),
@@ -297,7 +297,7 @@
     const ev = [
       {
         type: 'priced', name: 'Seed (our entry)', amount: 1 * M, postMoney: 6 * M, months: 0,
-        investors: [{ name: 'Us', amount: 1 * M, isYou: true }]
+        investors: [{ name: 'Early investor', amount: 1 * M, isYou: true }]
       },
       grant('Early team', 0.06, 12, 'senior'),
       {
@@ -317,9 +317,9 @@
       ev.push({
         type: 'priced', name: 'Down round ($8M pre)', amount: 8 * M, preMoney: 8 * M,
         months: 38, seniority: 9, payToPlay: true,
-        followers: o.follow ? ['Us'] : [],
+        followers: o.follow ? ['Early investor'] : [],
         investors: o.follow
-          ? [{ name: 'Down round lead', amount: 7 * M }, { name: 'Us', amount: 1 * M, isYou: true }]
+          ? [{ name: 'Down round lead', amount: 7 * M }, { name: 'Early investor', amount: 1 * M, isYou: true }]
           : [{ name: 'Down round lead', amount: 8 * M }]
       });
     }
@@ -451,7 +451,7 @@
         {
           type: 'priced', name: 'Seed', amount: 5 * M, postMoney: post, months: 0,
           investors: post <= 12 * M
-            ? [{ name: 'Us', amount: 1.5 * M, isYou: true }, { name: 'Seed lead', amount: 3.5 * M }]
+            ? [{ name: 'Early investor', amount: 1.5 * M, isYou: true }, { name: 'Seed lead', amount: 3.5 * M }]
             : [{ name: 'Large multi-stage fund', amount: 5 * M }]
         },
         grant('First 12 hires', 0.06, 12, 'senior'),
@@ -807,13 +807,13 @@
     if (mode === 'preempt') {
       ev.push({
         type: 'priced', name: 'Preempted seed', amount: 2.5 * M, postMoney: 14 * M, months: 0,
-        investors: [{ name: 'Us', amount: 2.5 * M, isYou: true }]
+        investors: [{ name: 'Early investor', amount: 2.5 * M, isYou: true }]
       });
     } else {
       ev.push({
         type: 'priced', name: 'Repriced seed', amount: 6 * M, postMoney: 95 * M, months: 0,
         investors: mode === 'pay'
-          ? [{ name: 'Large fund', amount: 4.5 * M }, { name: 'Us', amount: 1.5 * M, isYou: true }]
+          ? [{ name: 'Large fund', amount: 4.5 * M }, { name: 'Early investor', amount: 1.5 * M, isYou: true }]
           : [{ name: 'Large fund', amount: 6 * M }]
       });
     }
@@ -1139,6 +1139,108 @@
             grant('Scale team', 0.03, 120, 'senior'),
             { type: 'priced', name: 'Series B', amount: 570 * M, preMoney: 2.54 * B, months: 70, poolTargetPct: 0.15, poolTiming: 'pre' },
             { type: 'priced', name: 'IPO', amount: 1.89 * B, preMoney: 8.32 * B, months: 89 }
+          ]
+        }
+      }
+    ]
+  });
+
+  /* ========================================================================= 18 */
+  S({
+    id: 'two-roads',
+    num: 18,
+    name: 'The Two Roads to $100M',
+    source: null,
+    group: 'Speedstrapping',
+    headline: 'Two ways a founder takes home the same ~$110M — from a $180M exit or a $1.1B one.',
+    teaches:
+      'Every other scenario compares two paths at the same exit value. This one does ' +
+      'the opposite, because that is how the decision actually presents itself: the ' +
+      'speedstrapped company raises a pre-seed and a seed, takes venture debt instead ' +
+      'of a third equity round, reaches profitability, and sells for $180M still ' +
+      'owning 56% of the company. The blitzscaled company raises six rounds, builds ' +
+      'something six times bigger, and sells for $1.1B — but the founders own 10% ' +
+      'of it and $738M of preference sits ahead of them. Each path uses its OWN ' +
+      'default exit (move the slider to force a shared one). The founder cheque is ' +
+      'roughly the same. Everything else is different: the odds of a $180M exit ' +
+      'versus a $1.1B one, the number of times the market had to cooperate to get ' +
+      'there, and who controls the company at the end.',
+    watch:
+      'Founders receive at exit, on the Compare tab — roughly equal on both paths. ' +
+      'Then look at how many financing events each path needed, and ask which exit ' +
+      'value you would rather be required to hit.',
+    variants: [
+      {
+        name: 'Speedstrapped: two rounds + venture debt, exit at $180M',
+        note: 'Pre-seed and seed only, debt instead of a Series A, profitable, sold at $180M.',
+        exitDefault: 180 * M,
+        scn: {
+          founders: [{ name: 'Founders', shares: 9000000 }],
+          initialPool: 1000000,
+          events: [
+            {
+              type: 'priced', name: 'Pre-seed', amount: 1 * M, postMoney: 6 * M, months: 0,
+              investors: [{ name: 'Early investor', amount: 0.75 * M, isYou: true }, { name: 'Angels', amount: 0.25 * M }]
+            },
+            grant('First hires', 0.06, 12, 'senior'),
+            {
+              type: 'priced', name: 'Seed', amount: 3 * M, postMoney: 18 * M, months: 14,
+              poolTargetPct: 0.10, poolTiming: 'pre',
+              investors: [{ name: 'Early investor', amount: 0.5 * M, isYou: true }, { name: 'Seed lead', amount: 2.5 * M }]
+            },
+            { type: 'nonDilutive', name: 'Venture debt facility', kind: 'ventureDebt', amount: 4 * M, months: 26,
+              note: 'The round that never happened: growth funded by debt against revenue, repaid from operations, zero dilution.' },
+            grant('Growth team', 0.03, 20, 'senior')
+          ]
+        }
+      },
+      {
+        name: 'Blitzscaled: six rounds, exit at $1.1B',
+        note: 'Pre-seed through Series D, a 6x bigger outcome, a 5x smaller ownership stake.',
+        exitDefault: 1.1 * B,
+        scn: {
+          founders: [{ name: 'Founders', shares: 9000000 }],
+          initialPool: 1000000,
+          events: [
+            {
+              type: 'priced', name: 'Pre-seed', amount: 1.5 * M, postMoney: 10 * M, months: 0,
+              investors: [{ name: 'Early investor', amount: 0.75 * M, isYou: true }, { name: 'Angels', amount: 0.75 * M }]
+            },
+            grant('First hires', 0.06, 12, 'senior'),
+            {
+              type: 'priced', name: 'Seed', amount: 6 * M, postMoney: 24 * M, months: 12,
+              poolTargetPct: 0.12, poolTiming: 'pre',
+              investors: [{ name: 'Early investor', amount: 0.5 * M, isYou: true }, { name: 'Seed lead', amount: 5.5 * M }]
+            },
+            { type: 'priced', name: 'Series A', amount: 30 * M, postMoney: 100 * M, months: 26, poolTargetPct: 0.15, poolTiming: 'pre' },
+            grant('Scale team', 0.05, 60, 'senior'),
+            { type: 'priced', name: 'Series B', amount: 100 * M, postMoney: 350 * M, months: 40, poolTargetPct: 0.12, poolTiming: 'pre' },
+            { type: 'priced', name: 'Series C', amount: 250 * M, postMoney: 800 * M, months: 54, poolTargetPct: 0.10, poolTiming: 'pre' },
+            { type: 'priced', name: 'Series D', amount: 350 * M, postMoney: 1.4 * B, months: 68 },
+            grant('Late hires', 0.03, 150, 'senior')
+          ]
+        }
+      },
+      {
+        name: 'Speedstrapped, but equity instead of the debt',
+        note: 'Identical to path A except the $4M of debt is a $4M equity round — isolates what the debt was worth.',
+        exitDefault: 180 * M,
+        scn: {
+          founders: [{ name: 'Founders', shares: 9000000 }],
+          initialPool: 1000000,
+          events: [
+            {
+              type: 'priced', name: 'Pre-seed', amount: 1 * M, postMoney: 6 * M, months: 0,
+              investors: [{ name: 'Early investor', amount: 0.75 * M, isYou: true }, { name: 'Angels', amount: 0.25 * M }]
+            },
+            grant('First hires', 0.06, 12, 'senior'),
+            {
+              type: 'priced', name: 'Seed', amount: 3 * M, postMoney: 18 * M, months: 14,
+              poolTargetPct: 0.10, poolTiming: 'pre',
+              investors: [{ name: 'Early investor', amount: 0.5 * M, isYou: true }, { name: 'Seed lead', amount: 2.5 * M }]
+            },
+            { type: 'priced', name: 'Growth round (instead of debt)', amount: 4 * M, postMoney: 44 * M, months: 26 },
+            grant('Growth team', 0.03, 20, 'senior')
           ]
         }
       }
