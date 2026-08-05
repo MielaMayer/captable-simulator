@@ -1416,7 +1416,7 @@ hr.rule { border: 0; border-top: 1px solid var(--line); margin: 26px 0; }
           note = 'Took the ' + h.prefMultiple + 'x preference — more than converting';
         }
       } else if (h.cls === 'employee') {
-        const inMoney = commonPps > (h.strike || 0);
+        const inMoney = commonPps > (h.strike || 0) + 1e-12; // same threshold as the solver loop
         resid = inMoney ? (commonPps - h.strike) * h.shares : 0;
         note = inMoney
           ? 'In the money: ' + fmtPps(commonPps) + ' − ' + fmtPps(h.strike) + ' spread'
@@ -1892,7 +1892,7 @@ hr.rule { border: 0; border-top: 1px solid var(--line); margin: 26px 0; }
             { type: 'safe', name: 'Angel SAFE', amount: 1.5 * M, cap: 12 * M, capType: 'post', months: 0 },
             {
               type: 'priced', name: 'Seed', amount: 3 * M, postMoney: 20 * M, months: 6,
-              investors: [{ name: 'Us', amount: 1 * M, isYou: true }, { name: 'Seed lead', amount: 2 * M }]
+              investors: [{ name: 'Early investor', amount: 1 * M, isYou: true }, { name: 'Seed lead', amount: 2 * M }]
             },
             { type: 'nonDilutive', name: 'Strategic warrants earned', kind: 'inKind', amount: 0, months: 8,
               note: 'Warrants for ~4% of the company, earned on delivery milestones. Dilution arrives at the A.' },
@@ -1911,7 +1911,7 @@ hr.rule { border: 0; border-top: 1px solid var(--line); margin: 26px 0; }
             { type: 'safe', name: 'Angel SAFE', amount: 1.5 * M, cap: 12 * M, capType: 'post', months: 0 },
             {
               type: 'priced', name: 'Seed', amount: 3 * M, postMoney: 30 * M, months: 6,
-              investors: [{ name: 'Us', amount: 1 * M, isYou: true }, { name: 'Seed lead', amount: 2 * M }]
+              investors: [{ name: 'Early investor', amount: 1 * M, isYou: true }, { name: 'Seed lead', amount: 2 * M }]
             },
             grant('First 10 hires', 0.05, 10, 'senior'),
             { type: 'priced', name: 'Series A', amount: 8 * M, preMoney: 34 * M, months: 24, poolTargetPct: 0.14, poolTiming: 'pre' }
@@ -1928,7 +1928,7 @@ hr.rule { border: 0; border-top: 1px solid var(--line); margin: 26px 0; }
             { type: 'safe', name: 'Angel SAFE', amount: 1.5 * M, cap: 12 * M, capType: 'post', months: 0 },
             {
               type: 'priced', name: 'Seed', amount: 3 * M, postMoney: 50 * M, months: 6,
-              investors: [{ name: 'Us', amount: 1 * M, isYou: true }, { name: 'Seed lead', amount: 2 * M }],
+              investors: [{ name: 'Early investor', amount: 1 * M, isYou: true }, { name: 'Seed lead', amount: 2 * M }],
               antiDilution: 'bbwa'
             },
             grant('First 10 hires', 0.05, 10, 'senior'),
@@ -2134,7 +2134,7 @@ hr.rule { border: 0; border-top: 1px solid var(--line); margin: 26px 0; }
     const ev = [
       {
         type: 'priced', name: 'Seed (our entry)', amount: 1 * M, postMoney: 6 * M, months: 0,
-        investors: [{ name: 'Us', amount: 1 * M, isYou: true }]
+        investors: [{ name: 'Early investor', amount: 1 * M, isYou: true }]
       },
       grant('Early team', 0.06, 12, 'senior'),
       {
@@ -2154,9 +2154,9 @@ hr.rule { border: 0; border-top: 1px solid var(--line); margin: 26px 0; }
       ev.push({
         type: 'priced', name: 'Down round ($8M pre)', amount: 8 * M, preMoney: 8 * M,
         months: 38, seniority: 9, payToPlay: true,
-        followers: o.follow ? ['Us'] : [],
+        followers: o.follow ? ['Early investor'] : [],
         investors: o.follow
-          ? [{ name: 'Down round lead', amount: 7 * M }, { name: 'Us', amount: 1 * M, isYou: true }]
+          ? [{ name: 'Down round lead', amount: 7 * M }, { name: 'Early investor', amount: 1 * M, isYou: true }]
           : [{ name: 'Down round lead', amount: 8 * M }]
       });
     }
@@ -2288,7 +2288,7 @@ hr.rule { border: 0; border-top: 1px solid var(--line); margin: 26px 0; }
         {
           type: 'priced', name: 'Seed', amount: 5 * M, postMoney: post, months: 0,
           investors: post <= 12 * M
-            ? [{ name: 'Us', amount: 1.5 * M, isYou: true }, { name: 'Seed lead', amount: 3.5 * M }]
+            ? [{ name: 'Early investor', amount: 1.5 * M, isYou: true }, { name: 'Seed lead', amount: 3.5 * M }]
             : [{ name: 'Large multi-stage fund', amount: 5 * M }]
         },
         grant('First 12 hires', 0.06, 12, 'senior'),
@@ -2644,13 +2644,13 @@ hr.rule { border: 0; border-top: 1px solid var(--line); margin: 26px 0; }
     if (mode === 'preempt') {
       ev.push({
         type: 'priced', name: 'Preempted seed', amount: 2.5 * M, postMoney: 14 * M, months: 0,
-        investors: [{ name: 'Us', amount: 2.5 * M, isYou: true }]
+        investors: [{ name: 'Early investor', amount: 2.5 * M, isYou: true }]
       });
     } else {
       ev.push({
         type: 'priced', name: 'Repriced seed', amount: 6 * M, postMoney: 95 * M, months: 0,
         investors: mode === 'pay'
-          ? [{ name: 'Large fund', amount: 4.5 * M }, { name: 'Us', amount: 1.5 * M, isYou: true }]
+          ? [{ name: 'Large fund', amount: 4.5 * M }, { name: 'Early investor', amount: 1.5 * M, isYou: true }]
           : [{ name: 'Large fund', amount: 6 * M }]
       });
     }
@@ -2982,6 +2982,108 @@ hr.rule { border: 0; border-top: 1px solid var(--line); margin: 26px 0; }
     ]
   });
 
+  /* ========================================================================= 18 */
+  S({
+    id: 'two-roads',
+    num: 18,
+    name: 'The Two Roads to $100M',
+    source: null,
+    group: 'Speedstrapping',
+    headline: 'Two ways a founder takes home the same ~$110M — from a $180M exit or a $1.1B one.',
+    teaches:
+      'Every other scenario compares two paths at the same exit value. This one does ' +
+      'the opposite, because that is how the decision actually presents itself: the ' +
+      'speedstrapped company raises a pre-seed and a seed, takes venture debt instead ' +
+      'of a third equity round, reaches profitability, and sells for $180M still ' +
+      'owning 56% of the company. The blitzscaled company raises six rounds, builds ' +
+      'something six times bigger, and sells for $1.1B — but the founders own 10% ' +
+      'of it and $738M of preference sits ahead of them. Each path uses its OWN ' +
+      'default exit (move the slider to force a shared one). The founder cheque is ' +
+      'roughly the same. Everything else is different: the odds of a $180M exit ' +
+      'versus a $1.1B one, the number of times the market had to cooperate to get ' +
+      'there, and who controls the company at the end.',
+    watch:
+      'Founders receive at exit, on the Compare tab — roughly equal on both paths. ' +
+      'Then look at how many financing events each path needed, and ask which exit ' +
+      'value you would rather be required to hit.',
+    variants: [
+      {
+        name: 'Speedstrapped: two rounds + venture debt, exit at $180M',
+        note: 'Pre-seed and seed only, debt instead of a Series A, profitable, sold at $180M.',
+        exitDefault: 180 * M,
+        scn: {
+          founders: [{ name: 'Founders', shares: 9000000 }],
+          initialPool: 1000000,
+          events: [
+            {
+              type: 'priced', name: 'Pre-seed', amount: 1 * M, postMoney: 6 * M, months: 0,
+              investors: [{ name: 'Early investor', amount: 0.75 * M, isYou: true }, { name: 'Angels', amount: 0.25 * M }]
+            },
+            grant('First hires', 0.06, 12, 'senior'),
+            {
+              type: 'priced', name: 'Seed', amount: 3 * M, postMoney: 18 * M, months: 14,
+              poolTargetPct: 0.10, poolTiming: 'pre',
+              investors: [{ name: 'Early investor', amount: 0.5 * M, isYou: true }, { name: 'Seed lead', amount: 2.5 * M }]
+            },
+            { type: 'nonDilutive', name: 'Venture debt facility', kind: 'ventureDebt', amount: 4 * M, months: 26,
+              note: 'The round that never happened: growth funded by debt against revenue, repaid from operations, zero dilution.' },
+            grant('Growth team', 0.03, 20, 'senior')
+          ]
+        }
+      },
+      {
+        name: 'Blitzscaled: six rounds, exit at $1.1B',
+        note: 'Pre-seed through Series D, a 6x bigger outcome, a 5x smaller ownership stake.',
+        exitDefault: 1.1 * B,
+        scn: {
+          founders: [{ name: 'Founders', shares: 9000000 }],
+          initialPool: 1000000,
+          events: [
+            {
+              type: 'priced', name: 'Pre-seed', amount: 1.5 * M, postMoney: 10 * M, months: 0,
+              investors: [{ name: 'Early investor', amount: 0.75 * M, isYou: true }, { name: 'Angels', amount: 0.75 * M }]
+            },
+            grant('First hires', 0.06, 12, 'senior'),
+            {
+              type: 'priced', name: 'Seed', amount: 6 * M, postMoney: 24 * M, months: 12,
+              poolTargetPct: 0.12, poolTiming: 'pre',
+              investors: [{ name: 'Early investor', amount: 0.5 * M, isYou: true }, { name: 'Seed lead', amount: 5.5 * M }]
+            },
+            { type: 'priced', name: 'Series A', amount: 30 * M, postMoney: 100 * M, months: 26, poolTargetPct: 0.15, poolTiming: 'pre' },
+            grant('Scale team', 0.05, 60, 'senior'),
+            { type: 'priced', name: 'Series B', amount: 100 * M, postMoney: 350 * M, months: 40, poolTargetPct: 0.12, poolTiming: 'pre' },
+            { type: 'priced', name: 'Series C', amount: 250 * M, postMoney: 800 * M, months: 54, poolTargetPct: 0.10, poolTiming: 'pre' },
+            { type: 'priced', name: 'Series D', amount: 350 * M, postMoney: 1.4 * B, months: 68 },
+            grant('Late hires', 0.03, 150, 'senior')
+          ]
+        }
+      },
+      {
+        name: 'Speedstrapped, but equity instead of the debt',
+        note: 'Identical to path A except the $4M of debt is a $4M equity round — isolates what the debt was worth.',
+        exitDefault: 180 * M,
+        scn: {
+          founders: [{ name: 'Founders', shares: 9000000 }],
+          initialPool: 1000000,
+          events: [
+            {
+              type: 'priced', name: 'Pre-seed', amount: 1 * M, postMoney: 6 * M, months: 0,
+              investors: [{ name: 'Early investor', amount: 0.75 * M, isYou: true }, { name: 'Angels', amount: 0.25 * M }]
+            },
+            grant('First hires', 0.06, 12, 'senior'),
+            {
+              type: 'priced', name: 'Seed', amount: 3 * M, postMoney: 18 * M, months: 14,
+              poolTargetPct: 0.10, poolTiming: 'pre',
+              investors: [{ name: 'Early investor', amount: 0.5 * M, isYou: true }, { name: 'Seed lead', amount: 2.5 * M }]
+            },
+            { type: 'priced', name: 'Growth round (instead of debt)', amount: 4 * M, postMoney: 44 * M, months: 26 },
+            grant('Growth team', 0.03, 20, 'senior')
+          ]
+        }
+      }
+    ]
+  });
+
   root.SCENARIOS = SCENARIOS;
   if (typeof module !== 'undefined' && module.exports) module.exports = SCENARIOS;
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -3055,10 +3157,14 @@ hr.rule { border: 0; border-top: 1px solid var(--line); margin: 26px 0; }
   function runVariant(i) {
     let scn = baseScn(i);
     if (ST.regime !== 'asWritten') scn = CT.applyRegime(scn, ST.regime, 1);
-    return CT.run(scn);
+    const st = CT.run(scn);
+    const v = scenario().variants[Math.min(i, scenario().variants.length - 1)];
+    if (v.exitDefault != null) st.variantExit = v.exitDefault;
+    return st;
   }
   function exitValueFor(st) {
     if (ST.exitValue != null) return ST.exitValue;
+    if (st.variantExit != null) return st.variantExit;
     const s = scenario();
     if (s.exitDefault) return s.exitDefault;
     const last = st.rounds[st.rounds.length - 1];
@@ -4299,7 +4405,7 @@ model's predictions, and should be labelled as such anywhere they are quoted.</p
       const inv = you.reduce((a, b) => a + b.invested, 0);
       const out = you.reduce((a, b) => a + b.proceeds, 0);
       m.appendChild(el('div', { class: 'card' }, [
-        el('h2', { text: 'Our position' }),
+        el('h2', { text: 'Early investor position' }),
         statBlock([
           ['Invested', F.money(inv), 'across every round we joined', ''],
           ['Proceeds at ' + F.money(E), F.money(out), '', ''],
@@ -4369,15 +4475,15 @@ model's predictions, and should be labelled as such anywhere they are quoted.</p
       ['Equity intensity of funding', cA.equityIntensity, cB.equityIntensity, (v) => F.pct(v, 0), false],
       ['Founder ownership at the end', CT.founderPct(A), CT.founderPct(Bv), (v) => F.pct(v, 1), true],
       ['Employee + pool at the end', CT.employeePct(A), CT.employeePct(Bv), (v) => F.pct(v, 1), true],
-      ['Our stake at the end', CT.youPct(A), CT.youPct(Bv), (v) => F.pct(v, 2), true],
+      ['Early investor stake at the end', CT.youPct(A), CT.youPct(Bv), (v) => F.pct(v, 2), true],
       ['Worst % of options underwater', oA.worst ? oA.worst.pctUnderwater : 0, oB.worst ? oB.worst.pctUnderwater : 0, (v) => F.pct(v, 0), false],
       ['Modelled senior departure rate', aA.seniorRate, aB.seniorRate, (v) => F.pct(v, 0), false],
       ['Total preference ahead of common', CT.totalPreference(A), CT.totalPreference(Bv), F.money, false],
       ['Exit value used', EA, EB, F.money, null],
       ['Founders receive at exit', fnd(wA), fnd(wB), F.money, true],
       ['Employees receive at exit', empv(wA), empv(wB), F.money, true],
-      ['We receive at exit', yv(wA), yv(wB), F.money, true],
-      ['Our multiple', yi(A) ? yv(wA) / yi(A) : null, yi(Bv) ? yv(wB) / yi(Bv) : null, (v) => v == null ? '—' : v.toFixed(1) + '×', true]
+      ['Early investor receives at exit', yv(wA), yv(wB), F.money, true],
+      ['Early investor multiple', yi(A) ? yv(wA) / yi(A) : null, yi(Bv) ? yv(wB) / yi(Bv) : null, (v) => v == null ? '—' : v.toFixed(1) + '×', true]
     ];
     const t = el('table');
     t.appendChild(el('thead', {}, [el('tr', {}, [
@@ -4409,7 +4515,8 @@ model's predictions, and should be labelled as such anywhere they are quoted.</p
         el('div', {}, [el('h4', { html: '<span class="cmp-badge cmp-a">A</span> ' + esc(s.variants[ST.variantA].name) }), riverMini(A)]),
         el('div', {}, [el('h4', { html: '<span class="cmp-badge cmp-b">B</span> ' + esc(s.variants[ST.variantB].name) }), riverMini(Bv)])
       ]),
-      el('p', { class: 'tiny muted', text: 'Small multiples rather than one combined chart, so the shapes are comparable without decoding a shared legend.' })
+      riverLegend(),
+      el('p', { class: 'tiny muted', text: 'Small multiples rather than one combined chart, so the shapes are directly comparable.' })
     ]));
   }
 
@@ -4450,11 +4557,25 @@ model's predictions, and should be labelled as such anywhere they are quoted.</p
       if (!(t.meta && t.meta.isDown)) return;
       g.appendChild(svg('line', { x1: x(i), x2: x(i), y1: T, y2: T + ih, stroke: CSSV('--red'), 'stroke-width': 1 }));
     });
-    g.appendChild(svg('text', {
-      x: L, y: H - 4, 'font-size': 9, fill: CSSV('--fg-3'),
-      text: 'founders · employees · pool · investors    (red line = down round)'
-    }));
     return g;
+  }
+
+  function riverLegend() {
+    const P = PALETTE();
+    const item = (color, label) => el('span', { class: 'li' }, [
+      el('span', { class: 'swatch', style: 'background:' + color }),
+      el('span', { text: label })
+    ]);
+    return el('div', { class: 'legend' }, [
+      item(P.founder, 'Founders'),
+      item(P.employee, 'Employees'),
+      item(P.pool, 'Unissued pool'),
+      item(P.series[0], 'Investors'),
+      el('span', { class: 'li' }, [
+        el('span', { class: 'swatch', style: 'background:' + CSSV('--red') }),
+        el('span', { text: 'down round' })
+      ])
+    ]);
   }
 
   /* =========================================================================
