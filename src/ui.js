@@ -42,6 +42,7 @@
     variantB: 1,
     regime: 'asWritten',
     exitValue: null,
+    view: 'page',        // 'page' (everything on one page) | 'tabs'
     tab: 'primer',
     riverMode: 'pct',       // 'pct' | 'shares'
     pariPassu: false,
@@ -428,34 +429,66 @@
     renderRail();
     const tabs = $('#tabs');
     tabs.innerHTML = '';
+    const toggle = el('div', { class: 'view-toggle' }, [
+      el('button', { 'aria-selected': ST.view === 'page' ? 'true' : 'false', text: 'One page', onclick: () => { ST.view = 'page'; render(); window.scrollTo({ top: 0 }); } }),
+      el('button', { 'aria-selected': ST.view === 'tabs' ? 'true' : 'false', text: 'Tabs', onclick: () => { ST.view = 'tabs'; render(); window.scrollTo({ top: 0 }); } })
+    ]);
+    tabs.appendChild(toggle);
     TABS.forEach(([k, label]) => tabs.appendChild(el('button', {
-      'aria-selected': ST.tab === k ? 'true' : 'false', text: label,
-      onclick: () => { ST.tab = k; render(); window.scrollTo({ top: 0 }); }
+      'aria-selected': ST.view === 'tabs' && ST.tab === k ? 'true' : 'false', text: label,
+      onclick: () => {
+        if (ST.view === 'page') {
+          const sec = document.getElementById('sec-' + k);
+          if (sec) sec.scrollIntoView({ behavior: 'smooth' });
+        } else {
+          ST.tab = k; render(); window.scrollTo({ top: 0 });
+        }
+      }
     })));
     renderMain();
   }
 
+  const TAB_FNS = {
+    primer: tabPrimer, river: tabRiver, ledger: tabLedger, options: tabOptions,
+    attrition: tabAttrition, waterfall: tabWaterfall, returns: tabReturns,
+    compare: tabCompare, capital: tabCapital, price: tabPrice, glossary: tabGlossary
+  };
+
+  function scenarioHeader(s) {
+    const hdr = el('div', { class: 'card' }, [
+      el('h2', { html: s.num + '. ' + esc(s.name) + (s.source && s.source !== 'generic' ? ' <span class="muted">(' + esc(s.source) + ')</span>' : '') }),
+      el('p', { class: 'card-note strong', text: s.headline }),
+      el('p', { html: withDfns(esc(s.variants[ST.variantA].name)) + ' — ' + esc(s.variants[ST.variantA].note || '') })
+    ]);
+    bindDfns(hdr);
+    return hdr;
+  }
+
   function renderMain() {
     const m = $('#panel');
+    const scrollY = window.scrollY;
     m.innerHTML = '';
     const st = runVariant(ST.variantA);
     const s = scenario();
 
-    if (ST.tab !== 'primer' && ST.tab !== 'glossary') {
-      const hdr = el('div', { class: 'card' }, [
-        el('h2', { html: s.num + '. ' + esc(s.name) + (s.source && s.source !== 'generic' ? ' <span class="muted">(' + esc(s.source) + ')</span>' : '') }),
-        el('p', { class: 'card-note strong', text: s.headline }),
-        el('p', { html: withDfns(esc(s.variants[ST.variantA].name)) + ' — ' + esc(s.variants[ST.variantA].note || '') })
-      ]);
-      bindDfns(hdr);
-      m.appendChild(hdr);
+    if (ST.view === 'page') {
+      TABS.forEach(([k, label]) => {
+        const sec = el('section', { class: 'page-section', id: 'sec-' + k });
+        sec.appendChild(el('h2', { class: 'section-title', text: label }));
+        if (k === 'river') sec.appendChild(scenarioHeader(s));
+        TAB_FNS[k](sec, st, s);
+        m.appendChild(sec);
+      });
+      bindDfns(m);
+      window.scrollTo({ top: scrollY });
+      return;
     }
 
-    ({
-      primer: tabPrimer, river: tabRiver, ledger: tabLedger, options: tabOptions,
-      attrition: tabAttrition, waterfall: tabWaterfall, returns: tabReturns,
-      compare: tabCompare, capital: tabCapital, price: tabPrice, glossary: tabGlossary
-    })[ST.tab](m, st, s);
+    if (ST.tab !== 'primer' && ST.tab !== 'glossary') {
+      m.appendChild(scenarioHeader(s));
+    }
+
+    TAB_FNS[ST.tab](m, st, s);
     bindDfns(m);
   }
 
