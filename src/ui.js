@@ -146,18 +146,34 @@
   };
 
   function withDfns(html) {
-    // wrap glossary terms in <dfn> the first time each appears in a block
-    let out = html;
+    // wrap glossary terms in <dfn> the first time each appears in a block,
+    // only inside text nodes — never inside tags/attributes or existing <dfn>s
+    const parts = html.split(/(<[^>]*>)/);
     const used = {};
+    let depth = 0;
+    const inDfn = parts.map((p) => {
+      if (p.startsWith('<')) {
+        if (/^<dfn\b/i.test(p)) depth++;
+        else if (/^<\/dfn/i.test(p)) depth--;
+        const m = p.match(/^<dfn\b[^>]*data-g="([^"]+)"/i);
+        if (m) used[m[1]] = 1;
+        return true; // tags themselves are never rewritten
+      }
+      return depth > 0;
+    });
     Object.keys(GLOSSARY).sort((a, b) => b.length - a.length).forEach((term) => {
       if (used[term]) return;
       const re = new RegExp('(?<![\\w>-])(' + term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')(?![\\w<-])', 'i');
-      if (re.test(out)) {
-        out = out.replace(re, '<dfn data-g="' + term + '">$1</dfn>');
-        used[term] = 1;
+      for (let i = 0; i < parts.length; i++) {
+        if (inDfn[i]) continue;
+        if (re.test(parts[i])) {
+          parts[i] = parts[i].replace(re, '<dfn data-g="' + term + '">$1</dfn>');
+          used[term] = 1;
+          break;
+        }
       }
     });
-    return out;
+    return parts.join('');
   }
   function bindDfns(root) {
     root.querySelectorAll('dfn[data-g]').forEach((d) => {
